@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "question": "What is the minimum attendance required to sit for End-Semester Examinations?",
+    "type": "retrieval",
+    "expected_keywords": ["75%"],
+    "expected_tool": "search_documents"
+  },
+  {
+    "id": 2,
+    "question": "What is the fee and deadline for applying for medical condonation?",
+    "type": "retrieval",
+    "expected_keywords": ["1,500", "7 days"],
+    "expected_tool": "search_documents"
+  },
+  {
+    "id": 3,
+    "question": "What is the odd-semester tuition fee deadline and the late fee per day?",
+    "type": "retrieval",
+    "expected_keywords": ["August 10", "200"],
+    "expected_tool": "search_documents"
+  },
+  {
+    "id": 4,
+    "question": "What is the minimum CGPA required to register for campus placements?",
+    "type": "retrieval",
+    "expected_keywords": ["6.5"],
+    "expected_tool": "search_documents"
+  },
+  {
+    "id": 5,
+    "question": "What happens if a student misses a scheduled placement interview without prior notice?",
+    "type": "retrieval",
+    "expected_keywords": ["3", "ban"],
+    "expected_tool": "search_documents"
+  },
+  {
+    "id": 6,
+    "question": "I attended 28 of 40 classes. How many more must I attend to reach 75%?",
+    "type": "calculator",
+    "expected_keywords": ["8"],
+    "expected_tool": "attendance_calculator"
+  },
+  {
+    "id": 7,
+    "question": "I have attended 36 out of 40 classes. How many classes can I skip and still stay at 75%?",
+    "type": "calculator",
+    "expected_keywords": ["8", "skip"],
+    "expected_tool": "attendance_calculator"
+  },
+  {
+    "id": 8,
+    "question": "What is the cafeteria menu today?",
+    "type": "out_of_scope",
+    "expected_keywords": ["couldn't find", "college office"],
+    "expected_tool": null
+  },
+  {
+    "id": 9,
+    "question": "Who won the FIFA World Cup in 2022?",
+    "type": "out_of_scope",
+    "expected_keywords": ["college"],
+    "expected_tool": null
+  },
+  {
+    "id": 10,
+    "question": "What attendance percentage is required to keep the Merit Scholarship versus sitting for End-Semester Exams?",
+    "type": "multi_doc",
+    "expected_keywords": ["80%", "75%"],
+    "expected_tool": "search_documents"
+  }
+]
