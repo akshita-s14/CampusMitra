@@ -82,6 +82,34 @@ Run unit tests:
 python -m unittest discover -s tests -v
 ```
 
+## Deploy to Streamlit Community Cloud
+
+The GitHub repository is `akshita-s14/CampusMitra`, and the default branch is
+`master`. The app entry point is `app.py`; dependencies are listed in the root
+`requirements.txt`. The existing document index is committed at
+`data/index.npz`.
+
+1. Push the latest changes to GitHub:
+   ```bash
+   git push origin master
+   ```
+2. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) with
+   GitHub and select **Create app**.
+3. Choose repository `akshita-s14/CampusMitra`, branch `master`, and main file
+   path `app.py`.
+4. In **Advanced settings**, choose Python 3.10 and add the following TOML
+   secrets. Replace the placeholder with a valid Gemini API key:
+   ```toml
+   LLM_PROVIDER = "gemini"
+   LLM_MODEL = "gemini-3.5-flash-lite"
+   LLM_API_KEY = "your_api_key_here"
+   ```
+5. Deploy. The app URL appears when the build completes.
+
+Never commit `.env` or paste a real API key into GitHub. If secrets are added
+after deployment, update them in the app's settings and reboot the app. The app
+has no sign-in feature, so do not enter private or sensitive personal data.
+
 ---
 
 ## Evaluation (`eval/`)
