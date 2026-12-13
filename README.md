@@ -2,7 +2,7 @@
 
 A small, grounded AI agent that answers student questions from college policy documents and performs deterministic attendance calculations.
 
-> **Live Demo:** _Add Streamlit Community Cloud URL after deployment_
+> **Live Demo:** [_Add Streamlit Community Cloud URL after deployment_](https://campusmitra-3q7wtiqscpk3eqsxpf8kcm.streamlit.app/)
 
 ---
 
