@@ -177,18 +177,36 @@ class LLMClient(BaseLLMClient):
         """Call Google Gemini generateContent REST endpoint."""
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent?key={self.api_key}"
+            f"{self.model}:generateContent"
         )
         system_parts, contents = self._to_gemini_payload(messages)
-        payload: dict[str, Any] = {
-            "contents": contents,
-            "generationConfig": {"temperature": self.temperature},
-        }
+        payload: dict[str, Any] = {"contents": contents}
+        if not self.model.startswith(("gemini-3", "gemini-4")):
+            payload["generationConfig"] = {"temperature": self.temperature}
         if system_parts:
             payload["systemInstruction"] = {"parts": [{"text": system_parts}]}
         if tools:
             payload["tools"] = [{"functionDeclarations": tools}]
-        resp = requests.post(url, json=payload, timeout=self.timeout)
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": self.api_key},
+            json=payload,
+            timeout=self.timeout,
+        )
+        if resp.status_code == 404:
+            raise LLMError(
+                f"HTTP 404 from Gemini: model '{self.model}' was not found or is "
+                "unavailable. Check LLM_MODEL against the models available to "
+                "your Gemini API key."
+            )
+        if resp.status_code == 400:
+            try:
+                error_data = resp.json()
+                message = error_data.get("error", {}).get("message")
+            except (ValueError, AttributeError):
+                message = None
+            detail = f": {message}" if message else ""
+            raise LLMError(f"Gemini rejected the request (HTTP 400){detail}")
         if resp.status_code == 429 or resp.status_code >= 500:
             raise LLMError(f"HTTP {resp.status_code} from gemini")
         resp.raise_for_status()
@@ -208,9 +226,14 @@ class LLMClient(BaseLLMClient):
                 contents.append({"role": "user", "parts": [{"text": msg["content"]}]})
             elif role == "assistant" and msg.get("tool_call"):
                 tc = msg["tool_call"]
+                function_call_part = {
+                    "functionCall": {"name": tc["name"], "args": tc["args"]}
+                }
+                if "thought_signature" in tc:
+                    function_call_part["thoughtSignature"] = tc["thought_signature"]
                 contents.append({
                     "role": "model",
-                    "parts": [{"functionCall": {"name": tc["name"], "args": tc["args"]}}],
+                    "parts": [function_call_part],
                 })
             elif role == "tool":
                 contents.append({
@@ -237,6 +260,11 @@ class LLMClient(BaseLLMClient):
                     "id": "call_1",
                     "name": fc["name"],
                     "args": fc.get("args", {}),
+                    **(
+                        {"thought_signature": part["thoughtSignature"]}
+                        if "thoughtSignature" in part
+                        else {}
+                    ),
                 }
         text = "".join(p.get("text", "") for p in parts).strip()
         return {"type": "text", "content": text}
